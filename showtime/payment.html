@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Payment - Showtime Cinemas</title>
+  <style>
+    body { 
+      font-family: Arial, sans-serif; 
+      text-align:center; 
+      background:linear-gradient(135deg,#f8f8f8,#e3e3e3); 
+      margin:0; 
+      padding:40px; 
+    }
+    .payment-card {
+      background:#fff;
+      max-width:500px;
+      margin:40px auto;
+      padding:30px;
+      border-radius:12px;
+      box-shadow:0 6px 15px rgba(0,0,0,0.2);
+      text-align:left;
+    }
+    h2 {
+      text-align:center;
+      margin-bottom:20px;
+      color:#333;
+    }
+    .details {
+      margin:20px 0;
+      font-size:16px;
+      line-height:1.6;
+    }
+    .details strong { color:#222; }
+    .payment-methods {
+      margin:20px 0;
+      font-size:15px;
+    }
+    .payment-methods label {
+      display:block;
+      margin:10px 0;
+      cursor:pointer;
+    }
+    .btn {
+      display:inline-block;
+      background:#4caf50;
+      color:#fff;
+      padding:12px 25px;
+      border:none;
+      border-radius:8px;
+      cursor:pointer;
+      font-size:16px;
+      margin:10px 5px;
+      transition:0.2s;
+    }
+    .btn:hover { background:#43a047; }
+    .btn.back { background:#999; }
+    .btn.back:hover { background:#777; }
+    .total-box {
+      margin-top:20px;
+      padding:15px;
+      background:#fffbec;
+      border:1px solid #ffb81c;
+      border-radius:8px;
+      font-size:18px;
+      font-weight:bold;
+      text-align:center;
+      color:#444;
+    }
+  </style>
+</head>
+<body>
+  <div class="payment-card">
+    <h2>Payment Summary</h2>
+    <div class="details">
+      <p>🎬 Movie: <strong id="paymentMovie"></strong></p>
+      <p>💺 Seats: <strong id="paymentSeats"></strong></p>
+    </div>
+
+    <div class="total-box">
+      Total Amount: <span id="paymentTotal"></span>
+    </div>
+
+    <h3>Select Payment Method</h3>
+    <div class="payment-methods">
+      <label><input type="radio" name="paymentMethod" value="UPI" checked> 🟢 UPI (Google Pay / PhonePe / Paytm)</label>
+      <label><input type="radio" name="paymentMethod" value="Debit Card"> 💳 Debit Card</label>
+      <label><input type="radio" name="paymentMethod" value="Credit Card"> 💳 Credit Card</label>
+      <label><input type="radio" name="paymentMethod" value="NetBanking"> 🏦 Net Banking</label>
+      <label><input type="radio" name="paymentMethod" value="Wallet"> 👛 Wallet</label>
+    </div>
+
+    <div style="text-align:center;">
+      <button id="payNow" class="btn">💳 Pay Now</button>
+      <button id="goBack" class="btn back">⬅ Go Back</button>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const bookingData = JSON.parse(sessionStorage.getItem("bookingData"));
+        if (!bookingData) {
+            alert("No booking found. Redirecting...");
+            window.location.href = "index.html";
+            return;
+        }
+
+        document.getElementById("paymentMovie").textContent = bookingData.movie;
+        document.getElementById("paymentSeats").textContent = bookingData.selectedSeats.join(", ");
+        document.getElementById("paymentTotal").textContent = "₹" + bookingData.totalPrice;
+
+        document.getElementById("payNow").addEventListener("click", function () {
+            const selectedMethod = document.querySelector('input[name="paymentMethod"]:checked').value;
+
+            // Fake payment simulation
+            const fakePaymentId = "PAY" + Math.floor(Math.random() * 1000000);
+            const paymentData = {
+                payment_id: fakePaymentId,
+                amount: bookingData.totalPrice,
+                method: selectedMethod,
+                status: "SUCCESS"
+            };
+            sessionStorage.setItem("paymentData", JSON.stringify(paymentData));
+            alert("✅ Payment Successful via " + selectedMethod + "!\nTransaction ID: " + fakePaymentId);
+            window.location.href = "ticket.html";
+        });
+
+        document.getElementById("goBack").addEventListener("click", function () {
+            window.location.href = "select-seats.html";
+        });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Select Seats - Showtime Cinemas</title>
+  <style>
+    body { 
+      font-family: Arial, sans-serif; 
+      text-align:center; 
+      background:#f8f8f8; 
+      margin:0; 
+      padding:20px; 
+    }
+    h2 { color:#333; margin-bottom:5px; }
+    p { margin:5px 0; }
+
+    .screen {
+      background: #ccc;
+      height: 40px;
+      margin: 20px auto;
+      width: 80%;
+      border-radius: 5px;
+      box-shadow: 0 -2px 8px rgba(0,0,0,0.3) inset;
+      line-height: 40px;
+      font-weight:bold;
+      color:#444;
+    }
+
+    .seating-area {
+      display: inline-block;
+      margin-top: 20px;
+      padding: 20px;
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    .row {
+      display:flex;
+      justify-content:center;
+      margin:5px 0;
+    }
+
+    .seat {
+      width: 35px;
+      height: 35px;
+      margin: 5px;
+      background:#4caf50;
+      color:white;
+      font-size:14px;
+      font-weight:bold;
+      text-align:center;
+      line-height:35px;
+      border-radius:5px;
+      cursor:pointer;
+      transition: 0.2s;
+    }
+    .seat:hover { transform: scale(1.1); }
+    .seat.selected { background:#ffb81c; color:#000; }
+    .seat.occupied { background:#999; cursor:not-allowed; }
+
+    .legend {
+      margin-top:15px;
+      display:flex;
+      justify-content:center;
+      gap:20px;
+      font-size:14px;
+    }
+    .legend div { display:flex; align-items:center; gap:5px; }
+    .legend span { width:20px; height:20px; display:inline-block; border-radius:3px; }
+
+    .btn { 
+      background:#ff5722; 
+      color:#fff; 
+      padding:12px 25px; 
+      border:none; 
+      margin-top:20px; 
+      border-radius:5px; 
+      cursor:pointer; 
+      font-size:16px;
+    }
+    .btn:hover { background:#e64a19; }
+  </style>
+</head>
+<body>
+  <h2 id="movieTitle"></h2>
+  <p id="priceInfo"></p>
+
+  <div class="screen">SCREEN THIS WAY</div>
+
+  <div class="seating-area" id="seatContainer"></div>
+
+  <p>Selected: <span id="selectedCount">0</span> | Total: <strong id="totalAmount">₹0</strong></p>
+  <button class="btn" onclick="proceedToPay()">Proceed to Pay</button>
+
+  <div class="legend">
+    <div><span style="background:#4caf50;"></span> Available</div>
+    <div><span style="background:#ffb81c;"></span> Selected</div>
+    <div><span style="background:#999;"></span> Occupied</div>
+  </div>
+
+  <script>
+    const selectedMovie = JSON.parse(sessionStorage.getItem("selectedMovie") || "{}");
+    if(!selectedMovie.movie){ window.location.href="index.html"; }
+
+    document.getElementById("movieTitle").innerText = selectedMovie.movie;
+    document.getElementById("priceInfo").innerText = "₹"+selectedMovie.pricePerSeat+" per seat";
+
+    const seatContainer = document.getElementById("seatContainer");
+
+    // 🎟 Generate rows and seats
+    const rows = 8;   // number of rows
+    const seatsPerRow = 12;  // seats per row
+
+    for(let r=0; r<rows; r++){
+      const row = document.createElement("div");
+      row.className="row";
+      for(let s=1; s<=seatsPerRow; s++){
+        const seat = document.createElement("div");
+        seat.className="seat";
+        seat.innerText = String.fromCharCode(65+r) + s; // Example: A1, A2...
+        
+        // Random occupied seats for demo
+        if(Math.random() < 0.1){
+          seat.classList.add("occupied");
+        } else {
+          seat.onclick=function(){
+            if(seat.classList.contains("occupied")) return;
+            seat.classList.toggle("selected");
+            updateSummary();
+          }
+        }
+        row.appendChild(seat);
+      }
+      seatContainer.appendChild(row);
+    }
+
+    function updateSummary(){
+      const selectedSeats = document.querySelectorAll(".seat.selected");
+      document.getElementById("selectedCount").innerText = selectedSeats.length;
+      document.getElementById("totalAmount").innerText = 
+        "₹"+(selectedSeats.length*selectedMovie.pricePerSeat);
+    }
+
+    function proceedToPay(){
+      const selectedSeats = Array.from(document.querySelectorAll(".seat.selected")).map(s=>s.innerText);
+      if(selectedSeats.length===0){ alert("Please select seats"); return; }
+      const bookingData = {
+        movie: selectedMovie.movie,
+        pricePerSeat: selectedMovie.pricePerSeat,
+        selectedSeats: selectedSeats,
+        totalPrice: selectedSeats.length*selectedMovie.pricePerSeat
+      };
+      sessionStorage.setItem("bookingData", JSON.stringify(bookingData));
+      window.location.href="payment.html";
+    }
+  </script>
+</body>
+</html>
